@@ -1,0 +1,5 @@
+digraph
+{
+rankdir = TB; bgcolor = "#FFFFFFFF"; ranksep = 0.6;
+node0x7ffd52ec5dd0 [shape = Mrecord, fillcolor = "#69534588", style=filled; label ="{<par> parent\n(nil) | addr\n0x7ffd52ec5dd0 | <key> val\n4.343 | {<left> left\n(nil) | <right> right\n(nil) }}"];
+}
