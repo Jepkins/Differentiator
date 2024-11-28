@@ -1,0 +1,76 @@
+#ifndef EXPR_NODES_H
+#define EXPR_NODES_H
+
+enum node_type_t {
+    VAL,
+    VAR,
+    OPR
+};
+
+//============================
+typedef double value_t;
+//============================
+enum var_num_t {
+    VX,
+    VY,
+    VZ
+};
+
+typedef struct {
+    var_num_t val;
+    const char* name;
+} var_t;
+
+static const var_t differ_vars_list[] =
+   {{VX, "x"},
+    {VY, "y"},
+    {VZ, "z"}};
+//=============================
+enum opr_num_t {
+    ADD,
+    SUB,
+    MUL,
+    DIV
+};
+
+typedef struct {
+    opr_num_t val;
+    const char* name;
+} opr_t;
+
+static const opr_t differ_oprs_list[] =
+   {{ADD, "+"},
+    {SUB, "-"},
+    {MUL, "*"},
+    {DIV, "/"}};
+//=============================
+
+typedef union {
+    value_t   val;
+    var_num_t var;
+    opr_num_t opr;
+} node_key_t;
+
+typedef struct node_t node_t;
+struct node_t{
+    node_type_t type;
+    node_key_t key;
+    node_t* left;
+    node_t* right;
+};
+
+node_t* new_node(node_type_t type = VAL, double value = 0);
+node_t* new_fork(node_type_t type, double value, node_t* left = nullptr, node_t* right = nullptr);
+node_t* add_left_node (node_t* parent, node_type_t type = VAL, double value = 0);
+node_t* add_right_node(node_t* parent, node_type_t type = VAL, double value = 0);
+
+int delete_branch(node_t* root);
+void free_node (node_t* node);
+
+bool isleaf(node_t* node);
+
+int preorder_route (node_t* root, void (*node_operation) (node_t*));
+int inorder_route  (node_t* root, void (*node_operation) (node_t*));
+int postorder_route(node_t* root, void (*node_operation) (node_t*));
+
+#endif // EXPR_NODES_H

@@ -2,7 +2,7 @@
 #define TREE_DUMPER_H
 
 #include <stdio.h>
-#include "bin_nodes.h"
+#include "expr_nodes.h"
 #include "code_pos.h"
 
 #define MAX_NAME_LEN 100

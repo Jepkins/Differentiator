@@ -1,11 +1,83 @@
 #include <stdio.h>
 #include <cstdlib>
-#include "bin_nodes.h"
+#include "expr_nodes.h"
 #include "macro_helper.h"
 
-node_t* new_node()
+node_t* new_node(node_type_t type, double value)
 {
-    return (node_t*) calloc(1, sizeof(node_t));
+    node_t* nd = (node_t*) calloc(1, sizeof(node_t));
+    if (!nd)
+    {
+        ERRMSG("Allocation error!");
+        return nullptr;
+    }
+
+    nd->type = type;
+    switch (type)
+    {
+    case VAL:
+        nd->key.val = value;
+        break;
+
+    case VAR:
+        nd->key.var = (var_num_t) value;
+        break;
+
+    case OPR:
+        nd->key.opr = (opr_num_t) value;
+        break;
+    }
+
+    return nd;
+}
+
+node_t* new_fork(node_type_t type, double value, node_t* left, node_t* right)
+{
+    node_t* fork = new_node(type, value);
+    if (!fork) return nullptr;
+
+    fork->left  = left;
+    fork->right = right;
+
+    return fork;
+}
+
+node_t* add_left_node(node_t* parent, node_type_t type, double value)
+{
+    if (!parent)
+    {
+        ERRMSG("Trying to add to nullptr!");
+        return nullptr;
+    }
+
+    node_t* new_nd = new_node(type, value);
+    if (!new_nd)
+    {
+        ERRMSG("Allocation error!");
+        return nullptr;
+    }
+
+    parent->left = new_nd;
+    return new_nd;
+}
+
+node_t* add_right_node(node_t* parent, node_type_t type, double value)
+{
+    if (!parent)
+    {
+        ERRMSG("Trying to add to nullptr!");
+        return nullptr;
+    }
+
+    node_t* new_nd = new_node(type, value);
+    if (!new_nd)
+    {
+        ERRMSG("Allocation error!");
+        return nullptr;
+    }
+
+    parent->right = new_nd;
+    return new_nd;
 }
 
 void free_node (node_t* node)
@@ -27,74 +99,6 @@ bool isleaf(node_t* node)
         return false;
 
     return !(node->left || node->right);
-}
-
-node_relation_t get_relation(node_t* relative, node_t* anchor)
-{
-    if (!relative || !anchor)
-        return NODE_BAD_CONNECT;
-
-    if (relative->parent == anchor)
-    {
-        if (anchor->left == relative)
-            return NODE_LEFT;
-
-        if (anchor->right == relative)
-            return NODE_RIGHT;
-
-        return NODE_BAD_CONNECT;
-    }
-    if (anchor->parent == relative)
-    {
-        if (relative->left == anchor)
-            return NODE_LEFT_PARENT;
-
-        if (relative->right == anchor)
-            return NODE_RIGHT_PARENT;
-
-        return NODE_BAD_CONNECT;
-    }
-    return NODE_UNRELATED;
-}
-
-node_t* add_left_node(node_t* parent)
-{
-    if (!parent)
-    {
-        ERRMSG("Trying to add to nullptr!");
-        return nullptr;
-    }
-
-    node_t* new_nd = new_node();
-    if (!new_nd)
-    {
-        ERRMSG("Allocation error!");
-        return nullptr;
-    }
-
-    new_nd->parent = parent;
-    parent->left = new_nd;
-    return new_nd;
-}
-
-node_t* add_right_node(node_t* parent)
-{
-    if (!parent)
-    {
-        ERRMSG("Trying to add to nullptr!");
-        return nullptr;
-    }
-
-    node_t* new_nd = new_node();
-    if (!new_nd)
-    {
-        ERRMSG("Allocation error!");
-        return nullptr;
-    }
-
-    new_nd->parent = parent;
-    parent->right = new_nd;
-    return new_nd;
 }
 
 int preorder_route (node_t* root, void (*node_operation) (node_t*))

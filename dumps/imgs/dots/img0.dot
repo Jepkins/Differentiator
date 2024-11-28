@@ -1,5 +1,13 @@
 digraph
 {
 rankdir = TB; bgcolor = "#FFFFFFFF"; ranksep = 0.6;
-node0x7ffd52ec5dd0 [shape = Mrecord, fillcolor = "#69534588", style=filled; label ="{<par> parent\n(nil) | addr\n0x7ffd52ec5dd0 | <key> val\n4.343 | {<left> left\n(nil) | <right> right\n(nil) }}"];
+node0x564c5e0114f0 [shape = Mrecord, fillcolor = "#50784A66", style=filled; label ="{addr\n0x564c5e0114f0 | <key> val\n12 | {<left> left\n(nil) | <right> right\n(nil) }}"];
+node0x564c5e0114c0 [shape = Mrecord, fillcolor = "#50784A66", style=filled; label ="{addr\n0x564c5e0114c0 | <key> val\n11 | {<left> left\n(nil) | <right> right\n(nil) }}"];
+node0x564c5e011520 [shape = Mrecord, fillcolor = "#F7E78866", style=filled; label ="{addr\n0x564c5e011520 | <key> opr\n2 | {<left> left\n0x564c5e0114f0 | <right> right\n0x564c5e0114c0 }}"];
+node0x564c5e011520 -> node0x564c5e0114f0 [color = "#000000FF";];
+node0x564c5e011520 -> node0x564c5e0114c0 [color = "#000000FF";];
+node0x564c5e011490 [shape = Mrecord, fillcolor = "#50784A66", style=filled; label ="{addr\n0x564c5e011490 | <key> val\n32 | {<left> left\n(nil) | <right> right\n(nil) }}"];
+node0x564c5e011550 [shape = Mrecord, fillcolor = "#F7E78866", style=filled; label ="{addr\n0x564c5e011550 | <key> opr\n1 | {<left> left\n0x564c5e011520 | <right> right\n0x564c5e011490 }}"];
+node0x564c5e011550 -> node0x564c5e011520 [color = "#000000FF";];
+node0x564c5e011550 -> node0x564c5e011490 [color = "#000000FF";];
 }

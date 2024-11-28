@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include <cstring>
 #include "tree_dumper.h"
-#include "bin_nodes.h"
+#include "expr_nodes.h"
 #include "colors.h"
 #include "macro_helper.h"
 
@@ -99,12 +99,10 @@ void tree_dumper::dot_node_entry(node_t* nd, FILE* dot_fp)
     size_t color = CL_LIGHT_YELLOW;
     if (!nd->left && !nd->right)
         color = CL_LIGHT_GREEN;
-    if (!nd->parent)
-        color = CL_LIGHT_BROWN;
 
     fprintf(dot_fp, "node%p [shape = Mrecord, fillcolor = \"#%.8lX\", style=filled; label =\""
-                    "{<par> parent\\n%p | addr\\n%p | ",
-                    nd, color, nd->parent, nd);
+                    "{addr\\n%p | ",
+                    nd, color, nd);
 
     switch (nd->type)
     {
@@ -113,21 +111,27 @@ void tree_dumper::dot_node_entry(node_t* nd, FILE* dot_fp)
         break;
 
     case VAR:
-        fprintf(dot_fp, "<key> var\\n%d", nd->key.var); // FUCK: print names
+        fprintf(dot_fp, "<key> var\\n%lg", (double)nd->key.var); // FUCK: print names
         break;
 
     case OPR:
-        fprintf(dot_fp, "<key> opr\\n%d", nd->key.opr); // FUCK: print names
+        fprintf(dot_fp, "<key> opr\\n%lg", (double)nd->key.opr); // FUCK: print names
         break;
     }
 
     fprintf(dot_fp, " | {<left> left\\n%p | <right> right\\n%p }}\"];\n", nd->left, nd->right);
-    if (nd->parent)
+    if (nd->left)
     {
         color = CL_BLACK;
-        fprintf(dot_fp, "node%p -> node%p [color = \"#%.8lX\";];\n", nd->parent, nd, color);
+        fprintf(dot_fp, "node%p -> node%p [color = \"#%.8lX\";];\n", nd, nd->left, color);
+    }
+    if (nd->right)
+    {
+        color = CL_BLACK;
+        fprintf(dot_fp, "node%p -> node%p [color = \"#%.8lX\";];\n", nd, nd->right, color);
     }
 }
+
 int tree_dumper::new_dot(node_t* root)
 {
     char dot_name[MAX_NAME_LEN+20] = {};
