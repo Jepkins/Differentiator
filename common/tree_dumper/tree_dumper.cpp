@@ -111,11 +111,11 @@ void tree_dumper::dot_node_entry(node_t* nd, FILE* dot_fp)
         break;
 
     case VAR:
-        fprintf(dot_fp, "<key> var\\n%lg", (double)nd->key.var); // FUCK: print names
+        fprintf(dot_fp, "<key> var\\n%d", nd->key.var); // FUCK: print names
         break;
 
     case OPR:
-        fprintf(dot_fp, "<key> opr\\n%lg", (double)nd->key.opr); // FUCK: print names
+        fprintf(dot_fp, "<key> opr\\n%d", nd->key.opr); // FUCK: print names
         break;
     }
 

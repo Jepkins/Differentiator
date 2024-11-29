@@ -3,3 +3,4 @@ build/executable/diff.exe
 *.png
 *.d
 *.o
+dumps/dumps.html

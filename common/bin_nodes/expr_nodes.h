@@ -11,9 +11,7 @@ enum node_type_t {
 typedef double value_t;
 //============================
 enum var_num_t {
-    VX,
-    VY,
-    VZ
+    VX
 };
 
 typedef struct {
@@ -22,9 +20,7 @@ typedef struct {
 } var_t;
 
 static const var_t differ_vars_list[] =
-   {{VX, "x"},
-    {VY, "y"},
-    {VZ, "z"}};
+   {{VX, "x"}};
 //=============================
 enum opr_num_t {
     ADD,

@@ -10,7 +10,8 @@ enum answer_t {
 };
 answer_t ynp_ask(const char* question);
 answer_t yn_ask (const char* question);
-int clear_buffer(FILE* stream);
+int clear_buffer   (FILE* stream);
+int skip_whitespace(FILE* stream);
 
 size_t fgets_no_lf (char* buff, size_t maxlen, FILE* src);
 

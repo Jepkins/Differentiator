@@ -2,10 +2,9 @@
 #define LOADER_H
 
 #include "expr_nodes.h"
+#include "stream.h"
 
-#define MAX_EXPR_LEN 100
-
-const char* get_expr();
-node_t* load(const char* expr);
+stream_t* get_expr();
+node_t* load();
 
 #endif // LOADER_H

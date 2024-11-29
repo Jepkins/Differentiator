@@ -8,6 +8,7 @@ CFLAGS = -c -Wall -D _DEBUG -ggdb3 -std=c++17 -O0 -Wall -Wextra -Weffc++ -Wc++14
 -Wlarger-than=8192 -fPIE -Werror=vla -MP -MMD
 LDFLAGS =
 BUILD_DIR = build
+DUMPS_DIR = dumps
 
 DIFFER_DIR = differ
 COMMON_DIR = common
@@ -52,8 +53,12 @@ compl_diff:
 run_diff:
 	./$(DIFFER_EXEC)
 
+run_test:
+	echo ' (5 + 4) * 5 - 3' | ./$(DIFFER_EXEC)
+
 clean:
 	@rm -rf -d $(BUILD_DIR)
+	@rm -rf -d $(DUMPS_DIR)
 help:
 	@echo Use:
 	@echo \>make diff\<     to assemble differetiator executable

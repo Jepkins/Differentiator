@@ -62,9 +62,18 @@ int clear_buffer(FILE* stream)
 {
     int num = 0;
     int c = 0;
-    while (c != '\n' && c != EOF)
+    while ((c = getc(stream)) != '\n' && c != EOF)
     {
-        c = getc(stream);
+        num++;
+    }
+    return num;
+}
+
+int skip_whitespace(FILE* stream)
+{
+    int num = 0;
+    while (isspace(getc(stream)))
+    {
         num++;
     }
     return num;
