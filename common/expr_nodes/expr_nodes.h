@@ -15,7 +15,7 @@ enum var_num_t {
 };
 
 typedef struct {
-    var_num_t val;
+    var_num_t num;
     const char* name;
 } var_t;
 
@@ -62,6 +62,8 @@ node_t* add_right_node(node_t* parent, node_type_t type = VAL, double value = 0)
 
 int delete_branch(node_t* root);
 void free_node (node_t* node);
+
+node_t* copy_tree(node_t* root);
 
 bool isleaf(node_t* node);
 

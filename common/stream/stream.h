@@ -6,6 +6,7 @@
 
 typedef struct {
     myvec_t<char> buff;
+    int err_num;
     size_t curr;
 } stream_t;
 

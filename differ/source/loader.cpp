@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include "math.h"
 #include "loader.h"
 #include "communications.h"
 #include "macro_helper.h"
@@ -16,6 +17,7 @@ static node_t* get_G(stream_t* expr);
 static node_t* get_E(stream_t* expr);
 static node_t* get_T(stream_t* expr);
 static node_t* get_P(stream_t* expr);
+static node_t* get_V(stream_t* expr);
 static node_t* get_N(stream_t* expr);
 
 node_t* load()
@@ -69,17 +71,18 @@ static node_t* get_E(stream_t* expr)
 {
     expr_skip_whitespace(expr);
     node_t* root = get_T(expr);
+
     expr_skip_whitespace(expr);
     while (CUR_C == '+' || CUR_C == '-')
     {
         char opr = CUR_C;
         CUR_P++;
 
-    expr_skip_whitespace(expr);
-        node_t* diff = get_T(expr);
+        expr_skip_whitespace(expr);
+        node_t* scnd = get_T(expr);
         root = (opr == '+')
-                ? new_fork(OPR, ADD, root, diff)
-                : new_fork(OPR, SUB, root, diff);
+                ? new_fork(OPR, ADD, root, scnd)
+                : new_fork(OPR, SUB, root, scnd);
     }
     return root;
 }
@@ -88,49 +91,89 @@ static node_t* get_T(stream_t* expr)
 {
     expr_skip_whitespace(expr);
     node_t* root = get_P(expr);
+
     expr_skip_whitespace(expr);
     while (CUR_C == '*' || CUR_C == '/')
     {
         char opr = CUR_C;
         CUR_P++;
 
-    expr_skip_whitespace(expr);
-        node_t* diff = get_P(expr);
+        expr_skip_whitespace(expr);
+        node_t* scnd = get_P(expr);
         root = (opr == '*')
-                ? new_fork(OPR, MUL, root, diff)
-                : new_fork(OPR, DIV, root, diff);
+                ? new_fork(OPR, MUL, root, scnd)
+                : new_fork(OPR, DIV, root, scnd);
     }
     return root;
 }
 
 static node_t* get_P(stream_t* expr)
 {
+    node_t* ret = nullptr;
     expr_skip_whitespace(expr);
     if (CUR_C == '(')
     {
         CUR_P++;
-    expr_skip_whitespace(expr);
-        node_t* root = get_E(expr);
-    expr_skip_whitespace(expr);
+
+        expr_skip_whitespace(expr);
+        ret = get_E(expr);
+
+        expr_skip_whitespace(expr);
         if (CUR_C != ')')
         {
             sntxerr(expr, "Expected ')'");
-            delete_branch(root);
+            delete_branch(ret);
             return nullptr;
         }
 
         CUR_P++;
-        return root;
+        return ret;
+    }
+    else if ((ret = get_V(expr)))
+    {
+        return ret;
+    }
+    else if ((ret = get_N(expr)))
+    {
+        return ret;
     }
     else
     {
-        return get_N(expr);
+        sntxerr(expr, "Expected primary expression");
+        return nullptr;
     }
+}
+
+static node_t* get_V(stream_t* expr)
+{
+    node_t* nd = new_node(VAR);
+
+    expr_skip_whitespace(expr);
+    size_t old_p = CUR_P;
+    for (size_t i = 0; i < sizeof(differ_vars_list)/sizeof(*differ_vars_list); i++)
+    {
+        if (strncmp(expr->buff.see(CUR_P),
+                    differ_vars_list[i].name,
+                    std::min(expr->buff.size() - CUR_P, strlen(differ_vars_list[i].name))) == 0)
+        {
+            nd->key.var = differ_vars_list[i].num;
+            CUR_P += strlen(differ_vars_list[i].name);
+            break;
+        }
+    }
+
+    if (CUR_P == old_p)
+    {
+        free_node(nd);
+        return nullptr;
+    }
+
+    return nd;
 }
 
 static node_t* get_N(stream_t* expr)
 {
-    node_t* nd = new_node(VAL, 0);
+    node_t* nd = new_node(VAL);
 
     expr_skip_whitespace(expr);
     size_t old_p = CUR_P;
@@ -142,7 +185,6 @@ static node_t* get_N(stream_t* expr)
 
     if (CUR_P == old_p)
     {
-        sntxerr(expr, "Expected number");
         free_node(nd);
         return nullptr;
     }
@@ -152,7 +194,11 @@ static node_t* get_N(stream_t* expr)
 
 static void sntxerr(stream_t* expr, const char* msg)
 {
-    fprintf(stderr, "%s\n%*s <- here", msg, (int)expr->buff.size(), expr->buff.see(0));
+    if (expr->err_num)
+        return;
+
+    expr->err_num = true;
+    fprintf(stderr, "Syntax error: %s\n\t%.*s <- here\n", msg, (int)CUR_P, expr->buff.see(0));
 }
 
 static void expr_skip_whitespace(stream_t* expr)

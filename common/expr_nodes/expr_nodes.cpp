@@ -1,8 +1,8 @@
 #include <stdio.h>
 #include <cstdlib>
+#include <cstring>
 #include "expr_nodes.h"
 #include "macro_helper.h"
-
 node_t* new_node(node_type_t type, double value)
 {
     node_t* nd = (node_t*) calloc(1, sizeof(node_t));
@@ -91,6 +91,21 @@ void free_node (node_t* node)
 int delete_branch(node_t* root)
 {
     return postorder_route(root, free_node);
+}
+
+node_t* copy_tree(node_t* root)
+{
+    if (!root)
+        return nullptr;
+
+    node_t* new_root = new_node();
+
+    memcpy(new_root, root, sizeof(*root));
+
+    new_root->left  = copy_tree(root->left);
+    new_root->right = copy_tree(root->right);
+
+    return new_root;
 }
 
 bool isleaf(node_t* node)

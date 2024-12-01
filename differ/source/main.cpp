@@ -1,4 +1,5 @@
 #include "loader.h"
+#include "differ.h"
 #include "tree_dumper.h"
 
 int main()
@@ -7,9 +8,13 @@ int main()
     dmp.start("dumps");
 
     node_t* tree = load();
-    dmp.new_dump(tree);
+    dmp.new_dump(tree, "init");
+
+    node_t* dtree = create_diff(tree, VX);
+    dmp.new_dump(dtree, "derivated");
 
     delete_branch(tree);
+    delete_branch(dtree);
     dmp.end();
     return 0;
 }
