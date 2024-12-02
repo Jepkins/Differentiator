@@ -13,6 +13,9 @@ int main()
     node_t* dtree = create_diff(tree, VX);
     dmp.new_dump(dtree, "derivated");
 
+    simplify_tree(dtree);
+    dmp.new_dump(dtree, "simplified");
+
     delete_branch(tree);
     delete_branch(dtree);
     dmp.end();

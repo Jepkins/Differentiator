@@ -1,8 +1,21 @@
 #include <stdio.h>
+#include <math.h>
 #include <cstdlib>
 #include <cstring>
 #include "expr_nodes.h"
 #include "macro_helper.h"
+
+static bool neutral_collapse (node_t* root);
+static bool constant_collapse(node_t* root);
+
+static double skip_vars(var_num_t num)
+{
+    return NAN;
+}
+
+#define IS1(node) (node->type == VAL && node->key.val == 1)
+#define IS0(node) (node->type == VAL && node->key.val == 0)
+
 node_t* new_node(node_type_t type, double value)
 {
     node_t* nd = (node_t*) calloc(1, sizeof(node_t));
@@ -108,12 +121,175 @@ node_t* copy_tree(node_t* root)
     return new_root;
 }
 
+bool move_tree(node_t* dst, node_t* asnt)
+{
+    if (!dst || !asnt || dst == asnt)
+        return false;
+
+    delete_branch(dst->left);
+    delete_branch(dst->right);
+
+    memcpy(dst, asnt, sizeof(*asnt));
+
+    free_node(asnt);
+
+    return true;
+}
+
+bool move_child(node_t* parent, node_t* child)
+{
+    if (!parent || !child || parent == child)
+        return false;
+
+    node_t* parent_left  = parent->left;
+    node_t* parent_right = parent->right;
+
+    memcpy(parent, child, sizeof(*child));
+
+    child->left  = nullptr;
+    child->right = nullptr;
+    delete_branch(parent_left);
+    delete_branch(parent_right);
+
+    return true;
+}
+
 bool isleaf(node_t* node)
 {
     if (!node)
         return false;
 
     return !(node->left || node->right);
+}
+
+bool isparent(node_t* potential_parent, node_t* potential_child)
+{
+    if (!potential_parent || !potential_child)
+        return false;
+
+    if (potential_parent->left  == potential_child
+     || potential_parent->right == potential_child)
+    {
+        return true;
+    }
+
+    return isparent(potential_parent->left,  potential_child)
+        || isparent(potential_parent->right, potential_child);
+}
+
+void simplify_tree(node_t* root)
+{
+    while(constant_collapse(root) || neutral_collapse(root))
+        {;}
+}
+
+static bool neutral_collapse (node_t* root)
+{
+    if (!root || root->type != OPR)
+        return false;
+
+    bool ret = neutral_collapse (root->left)
+            || neutral_collapse (root->right);
+
+    switch (root->key.opr)
+    {
+    case ADD:
+        if (IS0(root->left))
+        {
+            move_child(root, root->right);
+            return true;
+        }
+        if (IS0(root->right))
+        {
+            move_child(root, root->left);
+            return true;
+        }
+        return ret;
+
+    case SUB:
+        if (IS0(root->right))
+        {
+            move_child(root, root->left);
+            return true;
+        }
+        if (IS0(root->left))
+        {
+            // MIND: unary '-'
+            return false;
+        }
+        return ret;
+
+    case MUL:
+        if (IS1(root->left))
+        {
+            move_child(root, root->right);
+            return true;
+        }
+        if (IS1(root->right))
+        {
+            move_child(root, root->left);
+            return ret;
+        }
+        return false;
+
+    case DIV:
+        if (IS1(root->right))
+        {
+            move_child(root, root->left);
+            return true;
+        }
+        return ret;
+
+    default:
+        return ret;
+    }
+}
+
+static bool constant_collapse(node_t* root)
+{
+    if (!root || isleaf(root))
+        return false;
+
+    bool ret = constant_collapse (root->left)
+            || constant_collapse (root->right);
+
+    double val = calculate_expr(root, skip_vars);
+    if (isnan(val))
+        return ret;
+
+    move_child(root, new_node(VAL, val));
+
+    return true;
+}
+
+double calculate_expr(node_t* expr, var_value_teller_t var_teller)
+{
+    if (!expr)
+        return NAN;
+
+    if (expr->type == VAL)
+        return expr->key.val;
+
+    if (expr->type == VAR)
+        return var_teller(expr->key.var);
+
+    switch (expr->key.opr)
+    {
+    case ADD:
+        return calculate_expr(expr->left, var_teller) + calculate_expr(expr->right, var_teller);
+
+    case SUB:
+        return calculate_expr(expr->left, var_teller) - calculate_expr(expr->right, var_teller);
+
+    case MUL:
+        return calculate_expr(expr->left, var_teller) * calculate_expr(expr->right, var_teller);
+
+    case DIV:
+        return calculate_expr(expr->left, var_teller) / calculate_expr(expr->right, var_teller);
+
+    default:
+        return NAN;
+    }
 }
 
 int preorder_route (node_t* root, void (*node_operation) (node_t*))

@@ -4,3 +4,4 @@ build/executable/diff.exe
 *.d
 *.o
 dumps/dumps.html
+.vscode/settings.json

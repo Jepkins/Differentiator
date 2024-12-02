@@ -150,14 +150,14 @@ static node_t* get_V(stream_t* expr)
 
     expr_skip_whitespace(expr);
     size_t old_p = CUR_P;
-    for (size_t i = 0; i < sizeof(differ_vars_list)/sizeof(*differ_vars_list); i++)
+    for (size_t i = 0; i < sizeof(expr_vars_list)/sizeof(*expr_vars_list); i++)
     {
         if (strncmp(expr->buff.see(CUR_P),
-                    differ_vars_list[i].name,
-                    std::min(expr->buff.size() - CUR_P, strlen(differ_vars_list[i].name))) == 0)
+                    expr_vars_list[i].name,
+                    std::min(expr->buff.size() - CUR_P, strlen(expr_vars_list[i].name))) == 0)
         {
-            nd->key.var = differ_vars_list[i].num;
-            CUR_P += strlen(differ_vars_list[i].name);
+            nd->key.var = expr_vars_list[i].num;
+            CUR_P += strlen(expr_vars_list[i].name);
             break;
         }
     }

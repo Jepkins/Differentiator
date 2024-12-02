@@ -19,7 +19,7 @@ typedef struct {
     const char* name;
 } var_t;
 
-static const var_t differ_vars_list[] =
+static const var_t expr_vars_list[] =
    {{VX, "x"}};
 //=============================
 enum opr_num_t {
@@ -34,7 +34,7 @@ typedef struct {
     const char* name;
 } opr_t;
 
-static const opr_t differ_oprs_list[] =
+static const opr_t expr_oprs_list[] =
    {{ADD, "+"},
     {SUB, "-"},
     {MUL, "*"},
@@ -64,8 +64,19 @@ int delete_branch(node_t* root);
 void free_node (node_t* node);
 
 node_t* copy_tree(node_t* root);
+// MIND: UB if dst and asnt are related!!!
+bool move_tree(node_t* dst, node_t* asnt);
+// MIND: UB if parent is not ancestor of child
+bool move_child(node_t* parent, node_t* child);
+
 
 bool isleaf(node_t* node);
+bool isparent(node_t* potential_parent, node_t* potential_child);
+
+void simplify_tree(node_t* root);
+
+typedef double (*var_value_teller_t) (var_num_t var);
+double calculate_expr(node_t* expr, var_value_teller_t var_teller);
 
 int preorder_route (node_t* root, void (*node_operation) (node_t*));
 int inorder_route  (node_t* root, void (*node_operation) (node_t*));
