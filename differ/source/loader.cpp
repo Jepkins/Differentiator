@@ -17,6 +17,7 @@ static node_t* get_G(stream_t* expr);
 static node_t* get_E(stream_t* expr);
 static node_t* get_T(stream_t* expr);
 static node_t* get_P(stream_t* expr);
+static node_t* get_F(stream_t* expr);
 static node_t* get_V(stream_t* expr);
 static node_t* get_N(stream_t* expr);
 
@@ -127,21 +128,81 @@ static node_t* get_P(stream_t* expr)
         }
 
         CUR_P++;
-        return ret;
+    }
+    else if ((ret = get_F(expr)))
+    {
+        expr_skip_whitespace(expr);
+        if (CUR_C != '(')
+        {
+            sntxerr(expr, "Expected '('");
+            delete_branch(ret);
+            return nullptr;
+        }
+        CUR_P++;
+
+        expr_skip_whitespace(expr);
+        ret->left = get_P(expr); // arg
+
+        expr_skip_whitespace(expr);
+        if (CUR_C != ')')
+        {
+            sntxerr(expr, "Expected ')'");
+            delete_branch(ret);
+            return nullptr;
+        }
+        CUR_P++;
     }
     else if ((ret = get_V(expr)))
     {
-        return ret;
+        ;
     }
     else if ((ret = get_N(expr)))
     {
-        return ret;
+        ;
     }
     else
     {
         sntxerr(expr, "Expected primary expression");
         return nullptr;
     }
+
+    if (CUR_C == '^')
+    {
+        CUR_P++;
+        expr_skip_whitespace(expr);
+        return new_fork(OPR, POW, ret, get_P(expr));
+    }
+    else
+    {
+        return ret;
+    }
+}
+
+static node_t* get_F(stream_t* expr)
+{
+    node_t* nd = new_node(OPR);
+
+    expr_skip_whitespace(expr);
+    size_t old_p = CUR_P;
+    for (size_t i = 0; i < sizeof(expr_funcs_list)/sizeof(*expr_funcs_list); i++)
+    {
+        if (strncmp(expr->buff.see(CUR_P),
+                    expr_funcs_list[i].name,
+                    std::min(expr->buff.size() - CUR_P, strlen(expr_funcs_list[i].name))) == 0)
+        {
+            nd->key.opr = expr_funcs_list[i].num;
+            CUR_P += strlen(expr_funcs_list[i].name);
+            break;
+        }
+    }
+
+    if (CUR_P == old_p)
+    {
+        free_node(nd);
+        return nullptr;
+    }
+
+    return nd;
 }
 
 static node_t* get_V(stream_t* expr)

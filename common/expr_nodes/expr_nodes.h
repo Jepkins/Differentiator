@@ -26,19 +26,28 @@ enum opr_num_t {
     ADD,
     SUB,
     MUL,
-    DIV
+    DIV,
+    POW,
+    MIN,
+    LOG,
+    SIN,
+    COS,
+    TAN,
+    COT
 };
 
 typedef struct {
-    opr_num_t val;
+    opr_num_t num;
     const char* name;
 } opr_t;
 
-static const opr_t expr_oprs_list[] =
-   {{ADD, "+"},
-    {SUB, "-"},
-    {MUL, "*"},
-    {DIV, "/"}};
+static const opr_t expr_funcs_list[] =
+   {{MIN, "-"  },
+    {LOG, "log"},
+    {SIN, "sin"},
+    {COS, "cos"},
+    {TAN, "tan"},
+    {COT, "cot"}};
 //=============================
 
 typedef union {
@@ -76,6 +85,8 @@ bool isparent(node_t* potential_parent, node_t* potential_child);
 void simplify_tree(node_t* root);
 
 typedef double (*var_value_teller_t) (var_num_t var);
+double skip_vars(var_num_t num);
+
 double calculate_expr(node_t* expr, var_value_teller_t var_teller);
 
 int preorder_route (node_t* root, void (*node_operation) (node_t*));

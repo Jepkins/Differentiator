@@ -8,10 +8,6 @@
 static bool neutral_collapse (node_t* root);
 static bool constant_collapse(node_t* root);
 
-static double skip_vars(var_num_t num)
-{
-    return NAN;
-}
 
 #define IS1(node) (node->type == VAL && node->key.val == 1)
 #define IS0(node) (node->type == VAL && node->key.val == 0)
@@ -214,8 +210,11 @@ static bool neutral_collapse (node_t* root)
         }
         if (IS0(root->left))
         {
-            // MIND: unary '-'
-            return false;
+            free_node(root->left);
+            root->key.opr = MIN;
+            root->left = root->right;
+            root->right = nullptr;
+            return true;
         }
         return ret;
 
@@ -230,10 +229,41 @@ static bool neutral_collapse (node_t* root)
             move_child(root, root->left);
             return ret;
         }
+        if (IS0(root->left) || IS0(root->right))
+        {
+            move_tree(root, new_node(VAL, 0));
+            return true;
+        }
         return false;
 
     case DIV:
         if (IS1(root->right))
+        {
+            move_child(root, root->left);
+            return true;
+        }
+        return ret;
+
+    case POW:
+        if (IS1(root->right))
+        {
+            move_child(root, root->left);
+            return true;
+        }
+        if (IS0(root->right) || IS1(root->left))
+        {
+            move_tree(root, new_node(VAL, 1));
+            return true;
+        }
+        if (IS0(root->left))
+        {
+            move_tree(root, new_node(VAL, 0));
+            return true;
+        }
+        return ret;
+
+    case MIN:
+        if (IS0(root->left))
         {
             move_child(root, root->left);
             return true;
@@ -287,6 +317,27 @@ double calculate_expr(node_t* expr, var_value_teller_t var_teller)
     case DIV:
         return calculate_expr(expr->left, var_teller) / calculate_expr(expr->right, var_teller);
 
+    case POW:
+        return std::pow(calculate_expr(expr->left, var_teller), calculate_expr(expr->right, var_teller));
+
+    case MIN:
+        return - calculate_expr(expr->left, var_teller);
+
+    case LOG:
+        return std::log(calculate_expr(expr->left, var_teller));
+
+    case SIN:
+        return std::sin(calculate_expr(expr->left, var_teller));
+
+    case COS:
+        return std::cos(calculate_expr(expr->left, var_teller));
+
+    case TAN:
+        return std::tan(calculate_expr(expr->left, var_teller));
+
+    case COT:
+        return 1/std::tan(calculate_expr(expr->left, var_teller));
+
     default:
         return NAN;
     }
@@ -326,4 +377,9 @@ int postorder_route (node_t* root, void (*node_operation) (node_t*))
     ret += postorder_route(root->right, node_operation);
     node_operation(root);
     return ret;
+}
+
+double skip_vars(var_num_t num)
+{
+    return NAN;
 }
