@@ -11,7 +11,9 @@ enum node_type_t {
 typedef double value_t;
 //============================
 enum var_num_t {
-    VX
+    VX,
+    VY,
+    VA
 };
 
 typedef struct {
@@ -20,7 +22,9 @@ typedef struct {
 } var_t;
 
 static const var_t expr_vars_list[] =
-   {{VX, "x"}};
+   {{VX, "x"},
+    {VY, "y"},
+    {VA, "a"}};
 //=============================
 enum opr_num_t {
     ADD,
@@ -72,7 +76,7 @@ int delete_branch(node_t* root);
 void free_node (node_t* node);
 
 node_t* copy_tree(node_t* root);
-// MIND: UB if dst and asnt are related!!!
+// MIND: UB if dst and asnt are vertically related
 bool move_tree(node_t* dst, node_t* asnt);
 // MIND: UB if parent is not ancestor of child
 bool move_child(node_t* parent, node_t* child);

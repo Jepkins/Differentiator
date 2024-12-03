@@ -12,6 +12,7 @@ public:
     int    pushback(T value);
     T      popback();
     int    getrange(size_t idx, T* dst, size_t n_of_elms = 1) const;
+    int    pushrange(const T* src, size_t n_of_elms = 1);
     T*     see (size_t idx) const;
     T      at  (size_t idx) const;
     size_t size() const;
@@ -50,6 +51,12 @@ template <typename T>
 int myvec_t<T>::getrange(size_t idx, T* dst, size_t n_of_elms) const
 {
     return m_vvec(getrange(idx, dst, n_of_elms));
+}
+
+template <typename T>
+int myvec_t<T>::pushrange(const T* src, size_t n_of_elms)
+{
+    return m_vvec.pushback(src, n_of_elms);
 }
 
 template <typename T>
