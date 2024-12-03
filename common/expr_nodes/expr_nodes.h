@@ -42,8 +42,7 @@ typedef struct {
 } opr_t;
 
 static const opr_t expr_funcs_list[] =
-   {{MIN, "-"  },
-    {LOG, "log"},
+   {{LOG, "log"},
     {SIN, "sin"},
     {COS, "cos"},
     {TAN, "tan"},

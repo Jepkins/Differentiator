@@ -111,6 +111,15 @@ static node_t* get_T(stream_t* expr)
 static node_t* get_P(stream_t* expr)
 {
     node_t* ret = nullptr;
+    bool has_min = false;
+
+    expr_skip_whitespace(expr);
+    if (CUR_C == '-')
+    {
+        has_min = true;
+        CUR_P++;
+    }
+
     expr_skip_whitespace(expr);
     if (CUR_C == '(')
     {
@@ -166,16 +175,20 @@ static node_t* get_P(stream_t* expr)
         return nullptr;
     }
 
+    expr_skip_whitespace(expr);
     if (CUR_C == '^')
     {
         CUR_P++;
         expr_skip_whitespace(expr);
-        return new_fork(OPR, POW, ret, get_P(expr));
+        ret = new_fork(OPR, POW, ret, get_P(expr));
     }
-    else
+    
+    if (has_min)
     {
-        return ret;
+        ret = new_fork(OPR, MIN, ret);
     }
+
+    return ret;
 }
 
 static node_t* get_F(stream_t* expr)

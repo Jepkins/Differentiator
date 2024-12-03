@@ -1,7 +1,7 @@
 G ::= W E W '\0'
 E ::= W T {W ['+''-'] W T}*
 T ::= W P {W ['*''/'] W P}*
-P ::= W {'('W E W')' | F W '('W E W')' | V | N} {'^'P}?
+P ::= W '-'? W {'('W E W')' | F W '('W E W')' | V | N} {'^'P}?
 F ::= W ['log''sin''cos''tan''cot']
 V ::= W 'x'
 N ::= W ['0'-'9']+
