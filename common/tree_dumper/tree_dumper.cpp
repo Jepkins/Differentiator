@@ -100,26 +100,26 @@ void tree_dumper::dot_node_entry(node_t* nd, FILE* dot_fp)
     if (!nd->left && !nd->right)
         color = CL_LIGHT_GREEN;
 
-    fprintf(dot_fp, "node%p [shape = Mrecord, fillcolor = \"#%.8lX\", style=filled; label =\""
-                    "{addr\\n%p | ",
-                    nd, color, nd);
+    fprintf(dot_fp, "node%p [shape = circle; fillcolor = \"#%.8lX\"; style=filled; fixedsize = true; width = 1.2; height = 1.2; fontsize = 16; label =\"", nd, color);
 
     switch (nd->type)
     {
     case VAL:
-        fprintf(dot_fp, "<key> val\\n%lg", nd->key.val);
+        fprintf(dot_fp, "val\\n%lg", nd->key.val);
         break;
 
     case VAR:
-        fprintf(dot_fp, "<key> var\\n%d", nd->key.var); // FUCK: print names
+        fprintf(dot_fp, "var(%d)\\n", nd->key.var);
+        fprintf(dot_fp, "%s", var_num_to_name(nd->key.var));
         break;
 
     case OPR:
-        fprintf(dot_fp, "<key> opr\\n%d", nd->key.opr); // FUCK: print names
+        fprintf(dot_fp, "opr(%d)\\n", nd->key.opr);
+        fprintf(dot_fp, "%s", opr_num_to_name(nd->key.opr));
         break;
     }
 
-    fprintf(dot_fp, " | {<left> left\\n%p | <right> right\\n%p }}\"];\n", nd->left, nd->right);
+    fprintf(dot_fp, "\"];\n");
     if (nd->left)
     {
         color = CL_BLACK;

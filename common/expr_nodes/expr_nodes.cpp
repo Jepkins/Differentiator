@@ -175,6 +175,12 @@ bool isparent(node_t* potential_parent, node_t* potential_child)
 
 void simplify_tree(node_t* root)
 {
+    if (!root)
+        return;
+
+    simplify_tree(root->right);
+    simplify_tree(root->left);
+
     while(constant_collapse(root) || neutral_collapse(root))
         {;}
 }
@@ -183,9 +189,6 @@ static bool neutral_collapse (node_t* root)
 {
     if (!root || root->type != OPR)
         return false;
-
-    bool ret = neutral_collapse (root->left)
-            || neutral_collapse (root->right);
 
     switch (root->key.opr)
     {
@@ -200,7 +203,13 @@ static bool neutral_collapse (node_t* root)
             move_child(root, root->left);
             return true;
         }
-        return ret;
+        if (root->right->type == OPR && root->right->key.opr == MIN)
+        {
+            root->key.opr = SUB;
+            move_child(root->right, root->right->left);
+            return true;
+        }
+        return false;
 
     case SUB:
         if (IS0(root->right))
@@ -216,7 +225,7 @@ static bool neutral_collapse (node_t* root)
             root->right = nullptr;
             return true;
         }
-        return ret;
+        return false;
 
     case MUL:
         if (IS1(root->left))
@@ -227,7 +236,7 @@ static bool neutral_collapse (node_t* root)
         if (IS1(root->right))
         {
             move_child(root, root->left);
-            return ret;
+            return true;
         }
         if (IS0(root->left) || IS0(root->right))
         {
@@ -242,7 +251,7 @@ static bool neutral_collapse (node_t* root)
             move_child(root, root->left);
             return true;
         }
-        return ret;
+        return false;
 
     case POW:
         if (IS1(root->right))
@@ -260,7 +269,7 @@ static bool neutral_collapse (node_t* root)
             move_tree(root, new_node(VAL, 0));
             return true;
         }
-        return ret;
+        return false;
 
     case MIN:
         if (IS0(root->left))
@@ -268,10 +277,10 @@ static bool neutral_collapse (node_t* root)
             move_child(root, root->left);
             return true;
         }
-        return ret;
+        return false;
 
     default:
-        return ret;
+        return false;
     }
 }
 
@@ -280,12 +289,9 @@ static bool constant_collapse(node_t* root)
     if (!root || isleaf(root))
         return false;
 
-    bool ret = constant_collapse (root->left)
-            || constant_collapse (root->right);
-
     double val = calculate_expr(root, skip_vars);
     if (isnan(val))
-        return ret;
+        return false;
 
     move_child(root, new_node(VAL, val));
 
@@ -343,6 +349,59 @@ double calculate_expr(node_t* expr, var_value_teller_t var_teller)
     }
 }
 
+const char* var_num_to_name(var_num_t num)
+{
+    int size = (int) (sizeof(expr_vars_list) / sizeof(*expr_vars_list));
+
+    for (int i = 0; i < size; i++)
+    {
+        if (expr_vars_list[(i + num) % size].num == num)
+        {
+            return expr_vars_list[(i + num) % size].name;
+        }
+    }
+    return "";
+}
+
+const char* opr_num_to_name(opr_num_t num)
+{
+    switch (num)
+    {
+    case ADD:
+        return "+";
+
+    case SUB:
+        return "-";
+
+    case MUL:
+        return "*";
+
+    case DIV:
+        return "/";
+
+    case MIN:
+        return "-(unary)";
+
+    case POW:
+        return "^";
+
+    default:
+        break;
+    }
+
+    int size = (int) (sizeof(expr_funcs_list) / sizeof(*expr_funcs_list));
+
+    for (int i = 0; i < size; i++)
+    {
+        if (expr_funcs_list[(i + num) % size].num == num)
+        {
+            return expr_funcs_list[(i + num) % size].name;
+        }
+    }
+
+    return "";
+}
+
 int preorder_route (node_t* root, void (*node_operation) (node_t*))
 {
     if (!root)
@@ -381,5 +440,9 @@ int postorder_route (node_t* root, void (*node_operation) (node_t*))
 
 double skip_vars(var_num_t num)
 {
-    return NAN;
+    switch (num)
+    {
+    default:
+        return NAN;
+    }
 }

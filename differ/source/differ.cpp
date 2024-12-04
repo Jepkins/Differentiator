@@ -25,7 +25,7 @@ node_t* create_diff(node_t* root, var_num_t var_num)
             return new_node(VAL, 1);
 
         else
-            return copy_tree(root);
+            return new_node(VAL, 0);
 
     case OPR:
         return create_diff_opr(root, var_num);
@@ -57,7 +57,7 @@ static node_t* create_diff_opr(node_t* root, var_num_t var_num)
 
         temp = calculate_expr(root->left, skip_vars);
         if (!isnan(temp))
-            return nF(OPR, MUL, nF(OPR, LOG, new_node(VAL, temp)), nF(OPR, MUL, cRoot, dL));
+            return nF(OPR, MUL, nF(OPR, LOG, new_node(VAL, temp)), nF(OPR, MUL, dR, cRoot));
 
         return nF(OPR, MUL, cRoot, nF(OPR, ADD, nF(OPR, MUL, dL, nF(OPR, LOG, cR)), nF(OPR, DIV, nF(OPR, MUL, cL, dR), cR)));
 

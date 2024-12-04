@@ -6,8 +6,8 @@
 
 typedef struct {
     myvec_t<char> buff;
-    int err_num;
     size_t curr;
+    int err_num;
 } stream_t;
 
 stream_t* stream_new();

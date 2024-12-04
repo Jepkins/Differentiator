@@ -270,31 +270,24 @@ static void subtree_to_expr(node_t* root, stream_t* str)
         return;
 
     char buff[MAXTOKLEN+1];
+    const char* name = nullptr;
 
     switch (root->type)
     {
     case VAL:
         sprintf(buff, "%lg", root->key.val);
+        str->buff.pushrange(buff, strnlen(buff, MAXTOKLEN));
         break;
 
     case VAR:
-        for (size_t i = 0; sizeof(expr_vars_list)/sizeof(*expr_vars_list); i++)
-        {
-            if (expr_vars_list[i].num == root->key.var)
-            {
-                str->buff.pushrange(expr_vars_list[i].name, strnlen(expr_vars_list[i].name, MAXTOKLEN));
-                return;
-            }
-        }
-        ERRMSG("Unknown var num!");
-        return;
+        name = var_num_to_name(root->key.var);
+        str->buff.pushrange(name, strlen(name));
+        break;
 
     case OPR:
         subtree_to_expr_opr(root, str);
-        return;
+        break;
     }
-
-    str->buff.pushrange(buff, strnlen(buff, MAXTOKLEN));
 }
 
 static void subtree_to_expr_opr(node_t* root, stream_t* str)

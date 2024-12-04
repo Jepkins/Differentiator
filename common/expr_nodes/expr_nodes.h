@@ -92,6 +92,9 @@ double skip_vars(var_num_t num);
 
 double calculate_expr(node_t* expr, var_value_teller_t var_teller);
 
+const char* var_num_to_name(var_num_t num);
+const char* opr_num_to_name(opr_num_t num);
+
 int preorder_route (node_t* root, void (*node_operation) (node_t*));
 int inorder_route  (node_t* root, void (*node_operation) (node_t*));
 int postorder_route(node_t* root, void (*node_operation) (node_t*));
