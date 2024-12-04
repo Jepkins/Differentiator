@@ -33,6 +33,7 @@ enum opr_num_t {
     DIV,
     POW,
     MIN,
+    SQRT,
     LOG,
     SIN,
     COS,
@@ -46,11 +47,12 @@ typedef struct {
 } opr_t;
 
 static const opr_t expr_funcs_list[] =
-   {{LOG, "log"},
-    {SIN, "sin"},
-    {COS, "cos"},
-    {TAN, "tan"},
-    {COT, "cot"}};
+   {{SQRT, "sqrt"},
+    {LOG,  "log"},
+    {SIN,  "sin"},
+    {COS,  "cos"},
+    {TAN,  "tan"},
+    {COT,  "cot"}};
 //=============================
 
 typedef union {
@@ -81,6 +83,7 @@ bool move_tree(node_t* dst, node_t* asnt);
 // MIND: UB if parent is not ancestor of child
 bool move_child(node_t* parent, node_t* child);
 
+bool swap_tree(node_t* tr1, node_t* tr2);
 
 bool isleaf(node_t* node);
 bool isparent(node_t* potential_parent, node_t* potential_child);

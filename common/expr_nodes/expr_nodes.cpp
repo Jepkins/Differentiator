@@ -132,6 +132,21 @@ bool move_tree(node_t* dst, node_t* asnt)
     return true;
 }
 
+bool swap_tree(node_t* tr1, node_t* tr2)
+{
+    if (!tr1 || !tr1)
+        return false;
+
+    node_t* temp = new_node();
+
+    memcpy(temp, tr1, sizeof(*temp));
+    memcpy(tr1,  tr2, sizeof(*temp));
+    memcpy(tr2, temp, sizeof(*temp));
+
+    free_node(temp);
+    return true;
+}
+
 bool move_child(node_t* parent, node_t* child)
 {
     if (!parent || !child || parent == child)
@@ -328,6 +343,9 @@ double calculate_expr(node_t* expr, var_value_teller_t var_teller)
 
     case MIN:
         return - calculate_expr(expr->left, var_teller);
+
+    case SQRT:
+        return std::sqrt(calculate_expr(expr->left, var_teller));
 
     case LOG:
         return std::log(calculate_expr(expr->left, var_teller));
