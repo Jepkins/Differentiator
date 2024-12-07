@@ -8,7 +8,7 @@ node_t* load()
 {
     stream_t* expr = get_expr();
 
-    node_t* root = get_G(expr);
+    node_t* root = expr_to_tree(expr);
 
     stream_delete(expr);
     return root;

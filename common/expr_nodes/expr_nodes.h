@@ -80,10 +80,10 @@ void free_node (node_t* node);
 node_t* copy_tree(node_t* root);
 // MIND: UB if dst and asnt are vertically related
 bool move_tree(node_t* dst, node_t* asnt);
+bool swap_tree(node_t* tr1, node_t* tr2);
 // MIND: UB if parent is not ancestor of child
 bool move_child(node_t* parent, node_t* child);
 
-bool swap_tree(node_t* tr1, node_t* tr2);
 
 bool isleaf(node_t* node);
 bool isparent(node_t* potential_parent, node_t* potential_child);

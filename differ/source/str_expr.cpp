@@ -7,6 +7,13 @@
 #include "macro_helper.h"
 #include "str_expr.h"
 
+static node_t* get_E(stream_t* expr);
+static node_t* get_T(stream_t* expr);
+static node_t* get_P(stream_t* expr);
+static node_t* get_F(stream_t* expr);
+static node_t* get_V(stream_t* expr);
+static node_t* get_N(stream_t* expr);
+
 static void subtree_to_expr(node_t* root, stream_t* str);
 static void subtree_to_expr_opr(node_t* root, stream_t* str);
 
@@ -15,7 +22,7 @@ static void subtree_to_expr_opr(node_t* root, stream_t* str);
 #define CUR_C expr->buff.at(expr->curr)
 #define CUR_P expr->curr
 
-node_t* get_G(stream_t* expr)
+node_t* expr_to_tree(stream_t* expr)
 {
     get_W(expr);
     node_t* root = get_E(expr);
