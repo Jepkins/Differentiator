@@ -26,6 +26,7 @@ node_t* expr_to_tree(stream_t* expr)
 {
     get_W(expr);
     node_t* root = get_E(expr);
+
     get_W(expr);
     if (CUR_C != '\0')
     {
@@ -42,6 +43,10 @@ node_t* get_E(stream_t* expr)
 {
     get_W(expr);
     node_t* root = get_T(expr);
+    if (!root)
+    {
+        return nullptr;
+    }
 
     get_W(expr);
     while (CUR_C == '+' || CUR_C == '-')
@@ -51,6 +56,12 @@ node_t* get_E(stream_t* expr)
 
         get_W(expr);
         node_t* scnd = get_T(expr);
+        if (!scnd)
+        {
+            delete_branch(root);
+            return nullptr;
+        }
+
         root = (opr == '+')
                 ? new_fork(OPR, ADD, root, scnd)
                 : new_fork(OPR, SUB, root, scnd);
@@ -62,6 +73,10 @@ node_t* get_T(stream_t* expr)
 {
     get_W(expr);
     node_t* root = get_P(expr);
+    if (!root)
+    {
+        return nullptr;
+    }
 
     get_W(expr);
     while (CUR_C == '*' || CUR_C == '/')
@@ -71,6 +86,12 @@ node_t* get_T(stream_t* expr)
 
         get_W(expr);
         node_t* scnd = get_P(expr);
+        if (!scnd)
+        {
+            delete_branch(root);
+            return nullptr;
+        }
+
         root = (opr == '*')
                 ? new_fork(OPR, MUL, root, scnd)
                 : new_fork(OPR, DIV, root, scnd);
@@ -97,6 +118,10 @@ node_t* get_P(stream_t* expr)
 
         get_W(expr);
         ret = get_E(expr);
+        if (!ret)
+        {
+            return nullptr;
+        }
 
         get_W(expr);
         if (CUR_C != ')')
@@ -121,6 +146,11 @@ node_t* get_P(stream_t* expr)
 
         get_W(expr);
         ret->left = get_E(expr); // arg
+        if (!ret->left)
+        {
+            delete_branch(ret);
+            return nullptr;
+        }
 
         get_W(expr);
         if (CUR_C != ')')
@@ -149,8 +179,14 @@ node_t* get_P(stream_t* expr)
     if (CUR_C == '^')
     {
         CUR_P++;
+        
         get_W(expr);
         ret = new_fork(OPR, POW, ret, get_P(expr));
+        if (!ret->right)
+        {
+            delete_branch(ret);
+            return nullptr;
+        }
     }
 
     if (has_min)
@@ -223,7 +259,7 @@ node_t* get_N(stream_t* expr)
     size_t old_p = CUR_P;
     while ('0' <= CUR_C && CUR_C <= '9')
     {
-        nd->key.val = nd->key.val*10 + CUR_C - '0';
+        nd->key.val = nd->key.val * 10 + CUR_C - '0';
         CUR_P++;
     }
 

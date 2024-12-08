@@ -261,6 +261,11 @@ static bool neutral_collapse (node_t* root)
         return false;
 
     case DIV:
+        if (IS0(root->left))
+        {
+            move_tree(root, new_node(VAL, 0));
+            return true;
+        }
         if (IS1(root->right))
         {
             move_child(root, root->left);

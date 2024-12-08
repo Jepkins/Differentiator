@@ -48,18 +48,38 @@ static node_t* create_diff_opr(node_t* root, var_num_t var_num)
         return nF(OPR, ADD, nF(OPR, MUL, dL, cR), nF(OPR, MUL, cL, dR));
 
     case DIV:
-        return nF(OPR, DIV, nF(OPR, SUB, nF(OPR, MUL, dL, cR), nF(OPR, MUL, cL, dR)), nF(OPR, POW, cR, new_node(VAL, 2)));
+        return
+            nF(OPR, DIV,
+                nF(OPR, SUB,
+                    nF(OPR, MUL, dL, cR),
+                    nF(OPR, MUL, cL, dR)),
+                nF(OPR, POW, cR, new_node(VAL, 2)));
 
     case POW:
         temp = calculate_expr(root->right, skip_vars);
         if (!isnan(temp))
-            return nF(OPR, MUL, nF(OPR, MUL, new_node(VAL, temp), dL), nF(OPR, POW, cL, new_node(VAL, temp-1)));
+        {
+            return
+                nF(OPR, MUL,
+                    nF(OPR, MUL, new_node(VAL, temp), dL),
+                    nF(OPR, POW, cL, new_node(VAL, temp - 1)));
+        }
 
         temp = calculate_expr(root->left, skip_vars);
         if (!isnan(temp))
-            return nF(OPR, MUL, nF(OPR, LOG, new_node(VAL, temp)), nF(OPR, MUL, dR, cRoot));
+        {
+            return
+                nF(OPR, MUL,
+                    nF(OPR, LOG, new_node(VAL, temp)),
+                    nF(OPR, MUL, dR, cRoot));
+        }
 
-        return nF(OPR, MUL, cRoot, nF(OPR, ADD, nF(OPR, MUL, dL, nF(OPR, LOG, cR)), nF(OPR, DIV, nF(OPR, MUL, cL, dR), cR)));
+        return
+            nF(OPR, MUL,
+                cRoot,
+                nF(OPR, ADD,
+                    nF(OPR, MUL, dL, nF(OPR, LOG, cR)),
+                    nF(OPR, DIV, nF(OPR, MUL, cL, dR), cR)));
 
     case MIN:
         return nF(OPR, MIN, dL);
@@ -80,7 +100,11 @@ static node_t* create_diff_opr(node_t* root, var_num_t var_num)
         return nF(OPR, DIV, dL, nF(OPR, POW, nF(OPR, COS, cL), new_node(VAL, 2)));
 
     case COT:
-        return nF(OPR, MIN, nF(OPR, DIV, dL, nF(OPR, POW, nF(OPR, SIN, cL), new_node(VAL, 2))));
+        return
+            nF(OPR, MIN,
+                nF(OPR, DIV,
+                    dL,
+                    nF(OPR, POW, nF(OPR, SIN, cL), new_node(VAL, 2))));
     }
 
     return nullptr;

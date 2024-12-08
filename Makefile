@@ -1,5 +1,5 @@
 CC = g++
-CFLAGS = -c -Wall -D _DEBUG -ggdb3 -std=c++17 -O0 -Wall -Wextra -Weffc++ -Wc++14-compat -Wmissing-declarations -Wcast-align -Wcast-qual\
+CFLAGS = -c -Wall -D _DEBUG -ggdb3 -std=c++17 -O0 -Wextra -Weffc++ -Wc++14-compat -Wmissing-declarations -Wcast-align -Wcast-qual\
 -Wchar-subscripts -Wconversion -Wctor-dtor-privacy -Wempty-body -Wformat-nonliteral -Wformat-security -Wformat=2 -Winline\
 -Wnon-virtual-dtor -Woverloaded-virtual -Wpacked -Wpointer-arith -Winit-self -Wredundant-decls -Wshadow -Wsign-conversion -Wsign-promo\
 -Wstrict-overflow=2 -Wsuggest-override -Wundef -Wunreachable-code -Wunused -Wvariadic-macros\
@@ -35,13 +35,11 @@ common: compl_common
 $(TREE_EXEC): common compl_tree
 	@echo --making $@--
 	@mkdir -p $(@D)
-	@sleep 1
 	@$(CC) $(COMMON_OBJECTS) $(TREE_OBJECTS) -o $@ $(LDFLAGS)
 
 $(DIFFER_EXEC): common compl_diff
 	@echo --making $@--
 	@mkdir -p $(@D)
-	@sleep 1
 	@$(CC) $(COMMON_OBJECTS) $(DIFFER_OBJECTS) -o $@ $(LDFLAGS)
 
 compl_common:
