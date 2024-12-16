@@ -1,5 +1,6 @@
 #include <math.h>
 #include "differ.h"
+#include "macro_helper.h"
 
 static node_t* create_diff_opr(node_t* root, var_num_t var_num);
 
@@ -9,6 +10,9 @@ static node_t* create_diff_opr(node_t* root, var_num_t var_num);
 #define cL copy_tree(root->left)
 #define cR copy_tree(root->right)
 #define nF(type, key, ...) new_fork(type, key, __VA_ARGS__)
+
+#define IS1(node) (node->type == VAL && node->key.val == 1)
+#define IS0(node) (node->type == VAL && node->key.val == 0)
 
 node_t* create_diff(node_t* root, var_num_t var_num)
 {
@@ -48,6 +52,11 @@ static node_t* create_diff_opr(node_t* root, var_num_t var_num)
         return nF(OPR, ADD, nF(OPR, MUL, dL, cR), nF(OPR, MUL, cL, dR));
 
     case DIV:
+        if (IS0(root->right))
+        {
+            ERRMSG("Dividing by zero detected!");
+            return nullptr;
+        }
         return
             nF(OPR, DIV,
                 nF(OPR, SUB,

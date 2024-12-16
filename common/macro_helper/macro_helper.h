@@ -1,6 +1,8 @@
 #ifndef MACRO_HELPER_H
 #define MACRO_HELPER_H
 
+#include <stdio.h>
+
 #define Q(a) #a
 #define QUOTE(a) Q(a)
 #define STUPID_CAT(a, ...) a ## __VA_ARGS__

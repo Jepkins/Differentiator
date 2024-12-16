@@ -8,6 +8,9 @@
 static bool neutral_collapse (node_t* root);
 static bool constant_collapse(node_t* root);
 
+static bool   factors_collapse     (node_t* root);
+static double factors_collapse_rec (node_t* root);
+
 
 #define IS1(node) (node->type == VAL && node->key.val == 1)
 #define IS0(node) (node->type == VAL && node->key.val == 0)
@@ -196,7 +199,7 @@ void simplify_tree(node_t* root)
     simplify_tree(root->right);
     simplify_tree(root->left);
 
-    while(constant_collapse(root) || neutral_collapse(root))
+    while(constant_collapse(root) || neutral_collapse(root) || factors_collapse(root))
         {;}
 }
 
@@ -316,6 +319,124 @@ static bool constant_collapse(node_t* root)
     move_child(root, new_node(VAL, val));
 
     return true;
+}
+
+static bool factors_collapse (node_t* root)
+{
+    if (!root || isleaf(root))
+        return false;
+
+    if (root->type != OPR || (root->key.opr != MUL && root->key.opr != DIV))
+        return false;
+
+    opr_num_t opr = root->key.opr;
+
+    double fact = NAN;
+    bool fact_got = false;
+
+    double factr = factors_collapse_rec (root->right);
+    double factl = NAN;
+
+    if (isnan(factr))
+    {
+        if (root->left->type == VAL && opr == MUL)
+            return false;
+    }
+    else
+    {
+        fact_got = true;
+
+        if (root->right->type == VAL)
+        {
+            move_child(root, root->left);
+            factl = factors_collapse_rec (root);
+        }
+        else
+        {
+            factl = factors_collapse_rec (root->left);
+        }
+
+        if (opr == MUL)
+        {
+            fact = factr;
+        }
+        else // is DIV
+        {
+            fact = 1 / factr;
+        }
+    }
+
+    if (!isnan(factl))
+    {
+        if (fact_got)
+        {
+            fact *= factl;
+        }
+        else
+        {
+            fact_got = true;
+            fact = factl;
+        }
+    }
+
+    if (!fact_got)
+        return false;
+
+    node_t* fork = new_fork(OPR, MUL, new_node(VAL, fact), new_node());
+    memcpy(fork->right, root, sizeof(*root));
+
+    memcpy(root, fork, sizeof(*fork));
+    free_node(fork);
+
+    return true;
+}
+
+static double factors_collapse_rec (node_t* root)
+{
+    if (!root)
+        return NAN;
+
+    if (root->type == VAL)
+        return root->key.val;
+
+    if (root->type != OPR || (root->key.opr != MUL && root->key.opr != DIV))
+        return NAN;
+
+    double factl = factors_collapse_rec (root->left);
+
+    if (factl == 1)
+    {
+        factl = NAN;
+    }
+    if (!isnan(factl))
+    {
+        if (root->left->type == VAL)
+            move_child(root, root->right);
+
+        return factl;
+    }
+
+    double factr = factors_collapse_rec (root->right);
+
+    if (factr == 1)
+    {
+        factr = NAN;
+    }
+    if (!isnan(factr))
+    {
+        opr_num_t opr = root->key.opr;
+
+        if (root->right->type == VAL)
+            move_child(root, root->left);
+
+        if (opr == MUL)
+            return factr;
+
+        else // opr == DIV
+            return 1 / factr;
+    }
+
+    return NAN;
 }
 
 double calculate_expr(node_t* expr, var_value_teller_t var_teller)
