@@ -265,6 +265,20 @@ static bool neutral_collapse (node_t* root)
             move_tree(root, new_node(VAL, 0));
             return true;
         }
+        if (root->right->type == VAL && root->right->key.val == -1)
+        {
+            root->key.opr = MIN;
+            free_node(root->right);
+            root->right = nullptr;
+            return true;
+        }
+        if (root->left->type == VAL && root->left->key.val == -1)
+        {
+            root->key.opr = MIN;
+            move_tree(root->left, root->right);
+            root->right = nullptr;
+            return true;
+        }
         return false;
 
     case DIV:

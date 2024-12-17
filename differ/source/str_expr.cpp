@@ -14,8 +14,16 @@ static node_t* get_F(stream_t* expr);
 static node_t* get_V(stream_t* expr);
 static node_t* get_N(stream_t* expr);
 
-static void subtree_to_expr(node_t* root, stream_t* str);
-static void subtree_to_expr_opr(node_t* root, stream_t* str);
+typedef enum {
+    E_LVL,
+    T_LVL,
+    P_LVL
+} expr_level_t;
+
+static void subtree_to_expr(node_t* root, stream_t* str, expr_level_t lvl = E_LVL);
+static void subtree_to_expr_opr(node_t* root, stream_t* str, expr_level_t lvl = E_LVL);
+
+static expr_level_t get_lvl(opr_num_t opr);
 
 #define MAXTOKLEN 100
 
@@ -179,7 +187,7 @@ node_t* get_P(stream_t* expr)
     if (CUR_C == '^')
     {
         CUR_P++;
-        
+
         get_W(expr);
         ret = new_fork(OPR, POW, ret, get_P(expr));
         if (!ret->right)
@@ -301,13 +309,13 @@ stream_t* tree_to_expr(node_t* root)
     }
     stream_t* str = stream_new();
 
-    subtree_to_expr(root, str);
+    subtree_to_expr(root, str, E_LVL);
     str->buff.pushback('\0');
 
     return str;
 }
 
-static void subtree_to_expr(node_t* root, stream_t* str)
+static void subtree_to_expr(node_t* root, stream_t* str, expr_level_t lvl)
 {
     if (!root)
         return;
@@ -328,19 +336,24 @@ static void subtree_to_expr(node_t* root, stream_t* str)
         break;
 
     case OPR:
-        subtree_to_expr_opr(root, str);
+        subtree_to_expr_opr(root, str, lvl);
         break;
     }
 }
 
-static void subtree_to_expr_opr(node_t* root, stream_t* str)
+static void subtree_to_expr_opr(node_t* root, stream_t* str, expr_level_t lvl)
 {
+    expr_level_t new_lvl = get_lvl(root->key.opr);
+    bool do_brcs = lvl > new_lvl;
+
     if (root->key.opr == MIN)
     {
+        // if (do_brcs) str->buff.pushback('('); // NOTE: always false
+
         str->buff.pushback('-');
-        str->buff.pushback('(');
-        subtree_to_expr(root->left, str);
-        str->buff.pushback(')');
+        subtree_to_expr(root->left, str, new_lvl);
+
+        // if (do_brcs) str->buff.pushback(')');
         return;
     }
 
@@ -348,17 +361,22 @@ static void subtree_to_expr_opr(node_t* root, stream_t* str)
     {
         if (expr_funcs_list[i].num == root->key.opr)
         {
+            // if (do_brcs) str->buff.pushback('(');
+
             str->buff.pushrange(expr_funcs_list[i].name, strnlen(expr_funcs_list[i].name, MAXTOKLEN));
             str->buff.pushback('(');
-            subtree_to_expr(root->left, str);
+            subtree_to_expr(root->left, str, new_lvl);
             str->buff.pushback(')');
+
+            // if (do_brcs) str->buff.pushback(')');
             return;
         }
     }
 
     // infix binary oprs
-    str->buff.pushback('(');
-    subtree_to_expr(root->left, str);
+    if (do_brcs) str->buff.pushback('(');
+
+    subtree_to_expr(root->left, str, new_lvl);
 
     switch (root->key.opr)
     {
@@ -387,6 +405,24 @@ static void subtree_to_expr_opr(node_t* root, stream_t* str)
         return;
     }
 
-    subtree_to_expr(root->right, str);
-    str->buff.pushback(')');
+    subtree_to_expr(root->right, str, new_lvl);
+
+    if (do_brcs) str->buff.pushback(')');
+}
+
+static expr_level_t get_lvl(opr_num_t opr)
+{
+    switch (opr)
+    {
+    case ADD:
+    case SUB:
+        return E_LVL;
+
+    case MUL:
+    case DIV:
+        return T_LVL;
+
+    default:
+        return P_LVL;
+    }
 }
