@@ -16,7 +16,6 @@ public:
     size_t size () const;
     int    shrink_to_fit ();
     int    resize(size_t new_cap);
-private:
     int pushback_resize (size_t n_of_elms);
     size_t m_size;
     size_t m_base_capacity;

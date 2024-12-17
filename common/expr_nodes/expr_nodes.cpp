@@ -11,7 +11,6 @@ static bool constant_collapse(node_t* root);
 static bool   factors_collapse     (node_t* root);
 static double factors_collapse_rec (node_t* root);
 
-
 #define IS1(node) (node->type == VAL && node->key.val == 1)
 #define IS0(node) (node->type == VAL && node->key.val == 0)
 
@@ -247,6 +246,12 @@ static bool neutral_collapse (node_t* root)
             root->right = nullptr;
             return true;
         }
+        if (root->right->type == OPR && root->right->key.opr == MIN)
+        {
+            root->key.opr = ADD;
+            move_child(root->right, root->right->left);
+            return true;
+        }
         return false;
 
     case MUL:
@@ -318,6 +323,10 @@ static bool neutral_collapse (node_t* root)
             move_child(root, root->left);
             return true;
         }
+        if (root->left->type == OPR && root->left->key.opr == MIN)
+        {
+            move_child(root, root->left->left);
+        }
         return false;
 
     default:
@@ -330,7 +339,10 @@ static bool constant_collapse(node_t* root)
     if (!root || isleaf(root))
         return false;
 
-    double val = calculate_expr(root, skip_vars);
+    context_t* empty_cxt = new_context();
+    double val = calculate_expr(root, empty_cxt);
+    delete_context(empty_cxt);
+
     if (isnan(val))
         return false;
 
@@ -358,7 +370,7 @@ static bool factors_collapse (node_t* root)
 
     if (isnan(factr))
     {
-        if (left->type == VAL && opr == MUL)
+        if (left->type == VAL)
             return false;
     }
     else
@@ -503,7 +515,7 @@ static double factors_collapse_rec (node_t* root)
     return fact;
 }
 
-double calculate_expr(node_t* expr, var_value_teller_t var_teller)
+double calculate_expr(node_t* expr, context_t* context)
 {
     if (!expr)
         return NAN;
@@ -512,49 +524,67 @@ double calculate_expr(node_t* expr, var_value_teller_t var_teller)
         return expr->key.val;
 
     if (expr->type == VAR)
-        return var_teller(expr->key.var);
+        return context->at(expr->key.var);
 
     switch (expr->key.opr)
     {
     case ADD:
-        return calculate_expr(expr->left, var_teller) + calculate_expr(expr->right, var_teller);
+        return calculate_expr(expr->left, context) + calculate_expr(expr->right, context);
 
     case SUB:
-        return calculate_expr(expr->left, var_teller) - calculate_expr(expr->right, var_teller);
+        return calculate_expr(expr->left, context) - calculate_expr(expr->right, context);
 
     case MUL:
-        return calculate_expr(expr->left, var_teller) * calculate_expr(expr->right, var_teller);
+        return calculate_expr(expr->left, context) * calculate_expr(expr->right, context);
 
     case DIV:
-        return calculate_expr(expr->left, var_teller) / calculate_expr(expr->right, var_teller);
+        return calculate_expr(expr->left, context) / calculate_expr(expr->right, context);
 
     case POW:
-        return std::pow(calculate_expr(expr->left, var_teller), calculate_expr(expr->right, var_teller));
+        return std::pow(calculate_expr(expr->left, context), calculate_expr(expr->right, context));
 
     case MIN:
-        return - calculate_expr(expr->left, var_teller);
+        return - calculate_expr(expr->left, context);
 
     case SQRT:
-        return std::sqrt(calculate_expr(expr->left, var_teller));
+        return std::sqrt(calculate_expr(expr->left, context));
 
     case LOG:
-        return std::log(calculate_expr(expr->left, var_teller));
+        return std::log(calculate_expr(expr->left, context));
 
     case SIN:
-        return std::sin(calculate_expr(expr->left, var_teller));
+        return std::sin(calculate_expr(expr->left, context));
 
     case COS:
-        return std::cos(calculate_expr(expr->left, var_teller));
+        return std::cos(calculate_expr(expr->left, context));
 
     case TAN:
-        return std::tan(calculate_expr(expr->left, var_teller));
+        return std::tan(calculate_expr(expr->left, context));
 
     case COT:
-        return 1/std::tan(calculate_expr(expr->left, var_teller));
+        return 1/std::tan(calculate_expr(expr->left, context));
 
     default:
         return NAN;
     }
+}
+
+context_t* new_context()
+{
+    context_t* cxt = new context_t;
+    cxt->ctor();
+
+    cxt->resize(sizeof(expr_vars_list)/sizeof(*expr_vars_list));
+
+    std::fill(cxt->see(0), cxt->see(cxt->size() - 1), NAN);
+
+    return cxt;
+}
+
+void delete_context(context_t* cxt)
+{
+    cxt->dtor();
+    delete(cxt);
 }
 
 const char* var_num_to_name(var_num_t num)

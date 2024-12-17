@@ -41,86 +41,106 @@ node_t* create_diff(node_t* root, var_num_t var_num)
 static node_t* create_diff_opr(node_t* root, var_num_t var_num)
 {
     double temp = 0;
+    node_t* ret = nullptr;
+
+    context_t* empty_context = new_context();
 
     switch (root->key.opr)
     {
     case ADD:
     case SUB:
-        return nF(OPR, root->key.opr, dL, dR);
+        ret = nF(OPR, root->key.opr, dL, dR);
+        break;
 
     case MUL:
-        return nF(OPR, ADD, nF(OPR, MUL, dL, cR), nF(OPR, MUL, cL, dR));
+        ret = nF(OPR, ADD, nF(OPR, MUL, dL, cR), nF(OPR, MUL, cL, dR));
+        break;
 
     case DIV:
         if (IS0(root->right))
         {
             ERRMSG("Dividing by zero detected!");
-            return nullptr;
+            ret = nullptr;
+            break;
         }
-        return
+        ret =
             nF(OPR, DIV,
                 nF(OPR, SUB,
                     nF(OPR, MUL, dL, cR),
                     nF(OPR, MUL, cL, dR)),
                 nF(OPR, POW, cR, new_node(VAL, 2)));
+        break;
 
     case POW:
-        temp = calculate_expr(root->right, skip_vars);
+        temp = calculate_expr(root->right, empty_context);
         if (!isnan(temp))
-        {
-            return
+        { // Степенная f(...)^c, c = const
+            ret =
                 nF(OPR, MUL,
                     nF(OPR, MUL, new_node(VAL, temp), dL),
                     nF(OPR, POW, cL, new_node(VAL, temp - 1)));
+            break;
         }
 
-        temp = calculate_expr(root->left, skip_vars);
+        temp = calculate_expr(root->left, empty_context);
         if (!isnan(temp))
-        {
-            return
+        { // Показательная c^f(...), c = const
+            ret =
                 nF(OPR, MUL,
                     nF(OPR, LOG, new_node(VAL, temp)),
                     nF(OPR, MUL, dR, cRoot));
+            break;
         }
 
-        return
+        // Общий случай f(...)^g(...)
+        ret =
             nF(OPR, MUL,
                 cRoot,
                 nF(OPR, ADD,
                     nF(OPR, MUL, dL, nF(OPR, LOG, cR)),
                     nF(OPR, DIV, nF(OPR, MUL, cL, dR), cR)));
+        break;
 
     case MIN:
-        return nF(OPR, MIN, dL);
+        ret = nF(OPR, MIN, dL);
+        break;
 
     case SQRT:
-        return nF(OPR, DIV, dL, nF(OPR, MUL, new_node(VAL, 2), cRoot));
+        ret = nF(OPR, DIV, dL, nF(OPR, MUL, new_node(VAL, 2), cRoot));
+        break;
 
     case LOG:
-        return nF(OPR, DIV, dL, cL);
+        ret = nF(OPR, DIV, dL, cL);
+        break;
 
     case SIN:
-        return nF(OPR, MUL, dL, nF(OPR, COS, cL));
+        ret = nF(OPR, MUL, dL, nF(OPR, COS, cL));
+        break;
 
     case COS:
-        return
+        ret =
             nF(OPR, MUL,
                 dL,
                 nF(OPR, MIN, nF(OPR, SIN, cL)));
+        break;
 
     case TAN:
-        return
+        ret =
             nF(OPR, DIV,
                 dL,
                 nF(OPR, POW, nF(OPR, COS, cL), new_node(VAL, 2)));
+        break;
 
     case COT:
-        return
+        ret =
             nF(OPR, MIN,
                 nF(OPR, DIV,
                     dL,
                     nF(OPR, POW, nF(OPR, SIN, cL), new_node(VAL, 2))));
+        break;
     }
 
-    return nullptr;
+    delete_context(empty_context);
+
+    return ret;
 }

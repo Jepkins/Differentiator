@@ -1,6 +1,8 @@
 #ifndef EXPR_NODES_H
 #define EXPR_NODES_H
 
+#include "myvec.h"
+
 enum node_type_t {
     VAL,
     VAR,
@@ -55,6 +57,11 @@ static const opr_t expr_funcs_list[] =
     {COT,  "cot"}};
 //=============================
 
+typedef myvec_t <double> context_t;
+
+context_t* new_context();
+void       delete_context(context_t* cxt);
+
 typedef union {
     value_t   val;
     var_num_t var;
@@ -62,7 +69,7 @@ typedef union {
 } node_key_t;
 
 typedef struct node_t node_t;
-struct node_t{
+struct node_t {
     node_type_t type;
     node_key_t key;
     node_t* left;
@@ -90,10 +97,9 @@ bool isparent(node_t* potential_parent, node_t* potential_child);
 
 void simplify_tree(node_t* root);
 
-typedef double (*var_value_teller_t) (var_num_t var);
 double skip_vars(var_num_t num);
 
-double calculate_expr(node_t* expr, var_value_teller_t var_teller);
+double calculate_expr(node_t* expr, context_t* context);
 
 const char* var_num_to_name(var_num_t num);
 const char* opr_num_to_name(opr_num_t num);

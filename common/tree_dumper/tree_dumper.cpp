@@ -100,7 +100,7 @@ void tree_dumper::dot_node_entry(node_t* nd, FILE* dot_fp)
     if (!nd->left && !nd->right)
         color = CL_LIGHT_GREEN;
 
-    fprintf(dot_fp, "node%p [shape = circle; fillcolor = \"#%.8lX\"; style=filled; fixedsize = true; width = 1.2; height = 1.2; fontsize = 16; label =\"", nd, color);
+    fprintf(dot_fp, "node%p [shape = circle; fillcolor = \"#%.8lX\"; style=filled; fixedsize = true; width = 1.5; height = 1.2; fontsize = 16; label =\"", nd, color);
 
     switch (nd->type)
     {

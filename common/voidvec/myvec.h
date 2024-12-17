@@ -17,7 +17,8 @@ public:
     T      at  (size_t idx) const;
     size_t size() const;
     int    shrink_to_fit();
-    int    resize(size_t new_cap);
+    int    reserve(size_t new_cap);
+    int    resize(size_t new_size);
 private:
     voidvec_t m_vvec;
 };
@@ -84,9 +85,25 @@ int myvec_t<T>::shrink_to_fit()
 }
 
 template <typename T>
-int myvec_t<T>::resize(size_t new_cap)
+int myvec_t<T>::reserve(size_t new_cap)
 {
     return m_vvec.resize(new_cap);
+}
+
+template <typename T>
+int myvec_t<T>::resize(size_t new_size)
+{
+    int ret = 0;
+
+    size_t curr_cap = m_vvec.m_capacity;
+    if (new_size > curr_cap)
+    {
+        ret = resize(curr_cap);
+    }
+
+    m_vvec.m_size = new_size;
+
+    return ret;
 }
 
 #endif // MYVEC_H
