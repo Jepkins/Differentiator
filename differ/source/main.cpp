@@ -4,8 +4,6 @@
 #include "differ.h"
 #include "tree_dumper.h"
 
-static double var_teller (var_num_t num);
-
 int main()
 {
     tree_dumper dmp;
@@ -19,8 +17,6 @@ int main()
 
         simplify_tree(tree);
         dmp.new_dump(tree, "simplified");
-
-        printf("f(x = 1) = %lg\n", calculate_expr(tree, var_teller));
 
         node_t* dtree = create_diff(tree, VX);
         dmp.new_dump(dtree, "derivated");
@@ -38,17 +34,4 @@ int main()
     delete_branch(tree);
     dmp.end();
     return 0;
-}
-
-
-static double var_teller (var_num_t num)
-{
-    switch (num)
-    {
-    case VX:
-        return 1;
-
-    default:
-        return NAN;
-    }
 }

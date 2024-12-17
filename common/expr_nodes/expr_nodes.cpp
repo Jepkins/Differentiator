@@ -199,8 +199,12 @@ void simplify_tree(node_t* root)
     simplify_tree(root->right);
     simplify_tree(root->left);
 
-    while(constant_collapse(root) || neutral_collapse(root) || factors_collapse(root))
-        {;}
+
+    do {
+        simplify_tree(root->right);
+        simplify_tree(root->left);
+    }
+    while(constant_collapse(root) || neutral_collapse(root) || factors_collapse(root));
 }
 
 static bool neutral_collapse (node_t* root)
@@ -330,30 +334,26 @@ static bool factors_collapse (node_t* root)
         return false;
 
     opr_num_t opr = root->key.opr;
+    node_t* left = root->left;
+    node_t* right = root->right;
 
     double fact = NAN;
     bool fact_got = false;
 
-    double factr = factors_collapse_rec (root->right);
-    double factl = NAN;
+    double factr = factors_collapse_rec (right);
 
     if (isnan(factr))
     {
-        if (root->left->type == VAL && opr == MUL)
+        if (left->type == VAL && opr == MUL)
             return false;
     }
     else
     {
         fact_got = true;
 
-        if (root->right->type == VAL)
+        if (right->type == VAL)
         {
-            move_child(root, root->left);
-            factl = factors_collapse_rec (root);
-        }
-        else
-        {
-            factl = factors_collapse_rec (root->left);
+            right->key.val = 1;
         }
 
         if (opr == MUL)
@@ -365,6 +365,8 @@ static bool factors_collapse (node_t* root)
             fact = 1 / factr;
         }
     }
+
+    double factl = factors_collapse_rec (left);
 
     if (!isnan(factl))
     {
@@ -381,6 +383,12 @@ static bool factors_collapse (node_t* root)
 
     if (!fact_got)
         return false;
+
+    if (left->type == VAL)
+    {
+        left->key.val = fact;
+        return true;
+    }
 
     node_t* fork = new_fork(OPR, MUL, new_node(VAL, fact), new_node());
     memcpy(fork->right, root, sizeof(*root));
@@ -399,44 +407,86 @@ static double factors_collapse_rec (node_t* root)
     if (root->type == VAL)
         return root->key.val;
 
-    if (root->type != OPR || (root->key.opr != MUL && root->key.opr != DIV))
+    if (root->type != OPR || (root->key.opr != MUL && root->key.opr != DIV && root->key.opr != MIN))
         return NAN;
 
-    double factl = factors_collapse_rec (root->left);
+    opr_num_t opr = root->key.opr;
+    node_t*  left = root->left;
+    node_t* right = root->right;
 
-    if (factl == 1)
+    if (root->key.opr == MIN)
+    {
+        move_child(root, left);
+
+        double ret = factors_collapse_rec (root);
+
+        if (isnan(ret))
+        {
+            return -1;
+        }
+        else
+        {
+            if (root->type == VAL)
+            {
+                root->key.val = 1;
+            }
+            return -ret;
+        }
+    }
+
+    double fact = NAN;
+    bool fact_got = false;
+
+    double factl = factors_collapse_rec (left);
+
+    if (factl == 1 && left->type == VAL)
     {
         factl = NAN;
     }
+
     if (!isnan(factl))
     {
-        if (root->left->type == VAL)
-            move_child(root, root->right);
+        if (left->type == VAL)
+        {
+            left->key.val = 1;
+        }
 
-        return factl;
+        fact = factl;
+        fact_got = true;
     }
 
-    double factr = factors_collapse_rec (root->right);
+    double factr = factors_collapse_rec (right);
 
-    if (factr == 1)
-    {
-        factr = NAN;
-    }
     if (!isnan(factr))
     {
-        opr_num_t opr = root->key.opr;
-
-        if (root->right->type == VAL)
-            move_child(root, root->left);
+        if (right->type == VAL)
+            right->key.val = 1;
 
         if (opr == MUL)
-            return factr;
-
-        else // opr == DIV
-            return 1 / factr;
+        {
+            if (fact_got)
+            {
+                fact *= factr;
+            }
+            else
+            {
+                fact = factr;
+            }
+        }
+        else // is DIV
+        {
+            if (fact_got)
+            {
+                fact /= factr;
+            }
+            else
+            {
+                fact = factr;
+            }
+        }
     }
 
-    return NAN;
+    return fact;
 }
 
 double calculate_expr(node_t* expr, var_value_teller_t var_teller)

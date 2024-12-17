@@ -103,10 +103,16 @@ static node_t* create_diff_opr(node_t* root, var_num_t var_num)
         return nF(OPR, MUL, dL, nF(OPR, COS, cL));
 
     case COS:
-        return nF(OPR, MUL, dL, nF(OPR, MIN, nF(OPR, SIN, cL)));
+        return
+            nF(OPR, MUL,
+                dL,
+                nF(OPR, MIN, nF(OPR, SIN, cL)));
 
     case TAN:
-        return nF(OPR, DIV, dL, nF(OPR, POW, nF(OPR, COS, cL), new_node(VAL, 2)));
+        return
+            nF(OPR, DIV,
+                dL,
+                nF(OPR, POW, nF(OPR, COS, cL), new_node(VAL, 2)));
 
     case COT:
         return
